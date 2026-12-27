@@ -1,0 +1,50 @@
+/* Dağ yürüyüşü dili: sarı yön tabelaları, kırmızı-beyaz patika işareti, soğuk hava renkleri. */
+:root {
+  color-scheme: light dark;
+
+  --bg: #e4edf2;
+  --surface: #ffffff;
+  --surface-2: #f2f7f9;
+  --ink: #12263a;
+  --ink-soft: #4b6072;
+  --edge: #c8d7df;
+
+  --sign: #f7b500;
+  --sign-ink: #17202a;
+  --blaze: #c9301c;
+  --action: #12304a;
+  --action-ink: #ffffff;
+  --mark: #1f6f59;
+  --ok: #1c7a4f;
+  --ok-bg: #dcf3e6;
+  --bad: #b8291a;
+  --bad-bg: #fce4df;
+
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --body: 'Barlow', system-ui, sans-serif;
+
+  --r-s: 6px;
+  --r-m: 12px;
+  --shadow: 0 1px 2px #12263a14, 0 6px 18px #12263a12;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c1a27;
+    --surface: #152838;
+    --surface-2: #1c3345;
+    --ink: #eaf2f6;
+    --ink-soft: #a3b8c6;
+    --edge: #2c4659;
+    --blaze: #ff7a63;
+    --action: #f7b500;
+    --action-ink: #17202a;
+    --mark: #4fc3a1;
+    --ok: #6fdca5;
+    --ok-bg: #14402f;
+    --bad: #ff9a87;
+    --bad-bg: #4d211b;
+    --shadow: 0 1px 2px #0006;
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Oda 10K",
+  "short_name": "Oda 10K",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9f1f5",
+  "theme_color": "#12304a",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

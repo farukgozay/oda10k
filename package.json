@@ -1,0 +1,9 @@
+{
+  "name": "oda-10k",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "serve": "python -c \"import http.server as s; s.ThreadingHTTPServer.request_queue_size=64; s.test(s.SimpleHTTPRequestHandler, s.ThreadingHTTPServer, port=5174, bind='127.0.0.1')\""
+  }
+}

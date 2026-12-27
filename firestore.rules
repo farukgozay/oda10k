@@ -1,0 +1,62 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Üye olan herkes odadadır.
+    function isMember() { return request.auth != null; }
+    function isMe(uid) { return isMember() && request.auth.uid == uid; }
+    function incoming() { return request.resource.data; }
+
+    match /profiles/{uid} {
+      allow read: if isMember();
+      allow create, update: if isMe(uid)
+        && incoming().nick is string && incoming().nick.size() >= 1 && incoming().nick.size() <= 24;
+    }
+
+    // Belge adı: {uid}_{YYYY-MM}. Herkes yalnız kendi günlerini yazar.
+    match /activity/{id} {
+      allow read: if isMember();
+      allow create, update: if isMe(incoming().uid)
+        && id.matches('^' + request.auth.uid + '_[0-9]{4}-[0-9]{2}$')
+        && incoming().keys().hasOnly(['uid', 'days']);
+    }
+
+    match /exams/{id} {
+      allow read: if isMember();
+      allow create: if isMe(incoming().by)
+        && incoming().type in ['TYT', 'AYT']
+        && incoming().name is string && incoming().name.size() <= 40;
+    }
+
+    match /results/{id} {
+      allow read: if isMember();
+      allow create, update: if isMe(incoming().uid)
+        && id == incoming().examId + '_' + request.auth.uid;
+    }
+
+    match /duels/{id} {
+      allow read: if isMember();
+      allow create: if isMe(incoming().by)
+        && incoming().text is string && incoming().text.size() <= 600
+        && incoming().opts.size() == 5;
+    }
+    match /duelImages/{id} {
+      allow read: if isMember();
+      allow create: if isMe(incoming().by)
+        && incoming().data is string && incoming().data.size() < 700000;
+    }
+
+    match /cheers/{id} {
+      allow read: if isMember();
+      allow create: if isMe(incoming().from) && incoming().k is int
+        && incoming().keys().hasOnly(['from', 'to', 'k', 'at']);
+    }
+
+    match /room/prize {
+      allow read: if isMember();
+      allow write: if isMe(incoming().by)
+        && incoming().text is string && incoming().text.size() <= 120;
+    }
+  }
+}
