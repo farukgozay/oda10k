@@ -31,7 +31,7 @@ export function loginScreen(store) {
   return h('main', { cls: 'login' },
     h('div', { cls: 'login-sign' }, h('h1', null, 'Oda 10K'), h('p', null, 'Bir oda, bir dağ, sınava kadar tırmanış.')),
     isDemo
-      ? h('div', { cls: 'stack' }, h('p', null, 'Demo sürümü. Örnek arkadaşlarla dene, üyelik kurulumdan sonra açılacak.'),
+      ? h('div', { cls: 'stack' }, h('p', null, 'Demo sürümü. Arkadaşlar örnek, burada yaptığın hiçbir şey gerçek odada görünmez.'),
         button('Demoyu aç', () => store.login(), 'btn btn-main'))
       : form);
 }

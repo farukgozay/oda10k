@@ -21,5 +21,6 @@ Herkes sitede kullanıcı adı ve şifre yazıp **Üye ol**'a basar. Mail istenm
 
 - **Espri eklemek:** `js/ui/jokes.js` içindeki listelere satır ekle.
 - **Soru eklemek:** `js/questions/bank-fen.js` ve `bank-sozel.js`. Doğru şık hep ilk sıraya yazılır, site karıştırır.
-- **Bilgisayarda denemek:** `npm run serve`, sonra `http://127.0.0.1:5174`. Firebase ayarı girilmişse bu adres de gerçek odaya bağlanır.
+- **Üye olmadan denemek:** Site adresinin sonuna `?demo` ekle. Gerçek odaya hiçbir şey yazılmaz.
+- **Bilgisayarda denemek:** `npm run serve`, sonra `http://127.0.0.1:5174/?demo`. `?demo` yazılmazsa gerçek odaya bağlanır.
 - **Testler:** `npm test`

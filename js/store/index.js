@@ -5,11 +5,13 @@ export const EMPTY_STATE = {
 };
 
 /**
- * Firebase ayarı girilmişse ortak veritabanını, girilmemişse demo kaydını açar.
+ * Ortak veritabanını açar. Adresin sonunda ?demo varsa ya da Firebase ayarı boşsa
+ * gerçek odaya hiç bağlanmayan demo kaydını açar.
  * İkisi de aynı işlevleri sunar; ekranlar hangisinin çalıştığını bilmez.
  */
 export async function openStore() {
-  if (!FIREBASE_CONFIG.apiKey) {
+  const wantsDemo = new URLSearchParams(location.search).has('demo');
+  if (wantsDemo || !FIREBASE_CONFIG.apiKey) {
     const { createDemoStore } = await import('./demo.js');
     return createDemoStore();
   }
