@@ -2,8 +2,8 @@
 import { addDays, diffDays, isSunday, weekDays, weekStart } from './time.js';
 
 export const RULES = {
-  quizLimitMs: 90_000, quizRight: 10, quizSpeed: 5, sundayFactor: 2,
-  boltSeconds: 60, boltPoint: 5, boltMax: 100,
+  quizLimitMs: 120_000, quizRight: 10, quizSpeed: 5, sundayFactor: 2,
+  boltSeconds: 90, boltPoint: 5, boltMax: 100,
   bossWin: 30, stakes: [0, 10, 25, 50],
   logMinutesPerXp: 2, logMinutesMax: 60, logQuestionsPerXp: 5, logQuestionsMax: 40,
   duelRight: 20, duelFooled: 10, duelPosted: 10,

@@ -1,61 +1,86 @@
+// Günün soruları: tarih → sıra numarası → soru. Aynı gün herkese aynı, sezon boyunca tekrarsız.
 import { SEASON } from '../config.js';
 import { createRng, rotate } from '../core/rng.js';
 import { diffDays } from '../core/time.js';
-import { build } from './build.js';
-import { BOSS_MATH, MATH } from './math.js';
-import { BIOLOGY, BOSS_SCIENCE, CHEMISTRY, PHYSICS } from './science.js';
-import { BIO_BANK, CHEM_BANK, PHYS_BANK } from './bank-fen.js';
-import { SOCIAL_BANK, TURKISH_BANK } from './bank-sozel.js';
-import { mentalMath, STATEMENTS } from './statements.js';
+import { buildAt } from './build.js';
+import { BIOLOGY } from './biology.js';
+import { boltFacts, boltList } from './bolt.js';
+import { BOSSES } from './boss.js';
+import { CHEMISTRY } from './chemistry.js';
+import { AYT_MATH } from './math-ayt.js';
+import { TYT_GEOMETRY, TYT_MATH } from './math-tyt.js';
+import { PHYSICS } from './physics.js';
+import { parseFacts, premiseGenerator } from './premise.js';
+import { TURKISH } from './turkish.js';
+import { BIOLOGY_FACTS } from './facts/biology.js';
+import { CHEMISTRY_FACTS } from './facts/chemistry.js';
+import { PHYSICS_FACTS } from './facts/physics.js';
+import { SOCIAL_FACTS } from './facts/social.js';
 
-const ONLY_MATH = MATH.filter((g) => g.topic.startsWith('mat.'));
-const ONLY_GEO = MATH.filter((g) => g.topic.startsWith('geo.'));
-const BOSSES = [...BOSS_MATH, ...BOSS_SCIENCE];
-const BOLT_LENGTH = 60;
+/** @typedef {{exam: 'TYT'|'AYT', topic: string, diff: number, q: string, opts: string[], ans: number, why: string}} Question */
 
-const dayNumber = (date) => Math.max(0, diffDays(SEASON.start, date) + 60);
+const isGeometry = (g) => g.topic.startsWith('geo.');
+const pools = (list) => list.map(parseFacts);
+const FACTS = { bio: pools(BIOLOGY_FACTS), kim: pools(CHEMISTRY_FACTS), fiz: pools(PHYSICS_FACTS), sos: pools(SOCIAL_FACTS) };
+export const FACT_POOLS = Object.values(FACTS).flat();
+const BOLT_FACTS = boltFacts(FACT_POOLS);
 
-function fromBank([topic, diff, q, choices, why], r) {
-  const opts = r.shuffle(choices);
-  return { topic, diff, q, opts, ans: opts.indexOf(choices[0]), why };
+/** Sıra adı → üretici listesi. Listeye yeni üretici eklemek sonraki günlerin sorularını değiştirir. */
+const LISTS = {
+  ayt: AYT_MATH.filter((g) => !isGeometry(g)),
+  tyt: TYT_MATH,
+  geo: [...TYT_GEOMETRY, ...AYT_MATH.filter(isGeometry)],
+  fiz: PHYSICS, kim: CHEMISTRY, bio: BIOLOGY, boss: BOSSES, tr: TURKISH,
+  fizK: FACTS.fiz.map(premiseGenerator), kimK: FACTS.kim.map(premiseGenerator),
+  bioK: FACTS.bio.map(premiseGenerator), sosK: FACTS.sos.map(premiseGenerator),
+};
+
+const PRESEASON_START = 180;
+const PRESEASON_CYCLE = 40;
+/** Sezonun kaçıncı günü; sezon öncesi (demo geçmişi) ayrı bir aralık kullanır. */
+function dayNumber(date) {
+  const day = diffDays(SEASON.start, date);
+  return day >= 0 ? day : PRESEASON_START + (-day % PRESEASON_CYCLE);
 }
 
-/**
- * Günün 10 sorusu; aynı tarihte herkes için aynıdır.
- * @param {string} date
- * @returns {{topic: string, diff: number, q: string, opts: string[], ans: number, why: string}[]}
- */
-export function dailyQuiz(date) {
-  const day = dayNumber(date);
-  const r = createRng(`quiz:${date}`);
-  const make = (list, name, position) => build(r, rotate(list, name, position));
-  const bank = (list, name, position) => fromBank(rotate(list, name, position), r);
-  const odd = day % 2 === 1;
+/** Listenin sıradaki sorusu: önce her üretici birer kez, sonra yeni turda yeni sayılarla. */
+function pickQuestion(name, position) {
+  const list = LISTS[name];
+  const generator = rotate(list, name, position);
+  return buildAt(generator, `${name}:${list.indexOf(generator)}`, Math.floor(position / list.length));
+}
+
+const cache = new Map();
+function remember(key, make) {
+  if (!cache.has(key)) cache.set(key, make());
+  return cache.get(key);
+}
+
+function makeQuiz(day) {
   const half = Math.floor(day / 2);
+  const isOdd = day % 2 === 1;
+  const physics = day + half;
+  // Kavram sorusu sorulan önceki günler: üçe bölünmeyen günler + çift günler
+  const biology = day - Math.ceil(day / 3) + Math.ceil(day / 2);
+  const isBioMath = day % 3 === 0;
   const questions = [
-    make(ONLY_MATH, 'mat', day * 3), make(ONLY_MATH, 'mat', day * 3 + 1), make(ONLY_MATH, 'mat', day * 3 + 2),
-    make(ONLY_GEO, 'geo', day),
-    make(PHYSICS, 'fiz', day),
-    odd ? bank(PHYS_BANK, 'fizb', half) : make(PHYSICS, 'fiz2', half),
-    odd ? make(CHEMISTRY, 'kim', half) : bank(CHEM_BANK, 'kimb', half),
-    bank(BIO_BANK, 'biob', day),
-    odd ? make(BIOLOGY, 'bio', half) : make(CHEMISTRY, 'kim2', half),
-    odd ? bank(TURKISH_BANK, 'tr', half) : bank(SOCIAL_BANK, 'sos', half),
+    pickQuestion('ayt', day * 2), pickQuestion('ayt', day * 2 + 1), pickQuestion('tyt', day), pickQuestion('geo', day),
+    pickQuestion('fiz', physics), isOdd ? pickQuestion('fiz', physics + 1) : pickQuestion('fizK', half),
+    pickQuestion('kim', day), isOdd ? pickQuestion('kimK', half) : pickQuestion('bioK', biology),
+    isBioMath ? pickQuestion('bio', day / 3) : pickQuestion('bioK', biology + (isOdd ? 0 : 1)),
+    isOdd ? pickQuestion('tr', half) : pickQuestion('sosK', half),
   ];
-  // Kolaydan zora sıralamak ilk dakikada morali bozmaz.
-  return r.shuffle(questions).sort((a, b) => a.diff - b.diff);
+  return createRng(`sıra:${day}`).shuffle(questions).sort((a, b) => a.diff - b.diff);
 }
 
-export const dailyBoss = (date) =>
-  build(createRng(`boss:${date}`), rotate(BOSSES, 'boss', dayNumber(date)));
+/** Günün 10 sorusu. @param {string} date @returns {Question[]} */
+export const dailyQuiz = (date) => remember(`quiz:${date}`, () => makeQuiz(dayNumber(date)));
 
-/** @returns {{text: string, truth: boolean}[]} 60 saniyelik tur için ifade listesi */
-export function dailyBolt(date) {
-  const r = createRng(`bolt:${date}`);
-  const facts = r.shuffle(STATEMENTS);
-  return Array.from({ length: BOLT_LENGTH }, (_, i) => (i % 3 === 2 ? mentalMath(r) : facts[i]))
-    .map(([text, truth]) => ({ text, truth }));
-}
+/** @param {string} date @returns {Question} */
+export const dailyBoss = (date) => pickQuestion('boss', dayNumber(date));
 
-export const ALL_GENERATORS = [...MATH, ...PHYSICS, ...CHEMISTRY, ...BIOLOGY, ...BOSSES];
-export const ALL_BANKS = [...BIO_BANK, ...CHEM_BANK, ...PHYS_BANK, ...TURKISH_BANK, ...SOCIAL_BANK];
+/** @returns {{exam: string, subject: string, text: string, truth: boolean}[]} */
+export const dailyBolt = (date) => remember(`bolt:${date}`, () => boltList(BOLT_FACTS, dayNumber(date)));
+
+export const ALL_GENERATORS = [...AYT_MATH, ...TYT_MATH, ...TYT_GEOMETRY, ...PHYSICS, ...CHEMISTRY, ...BIOLOGY, ...BOSSES];
+export const WRITTEN_GENERATORS = [...TURKISH, ...LISTS.fizK, ...LISTS.kimK, ...LISTS.bioK, ...LISTS.sosK];

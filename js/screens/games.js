@@ -26,7 +26,9 @@ function timerBar(limit, elapsed) {
   return h('div', { cls: 'timer', 'aria-hidden': 'true' }, h('span', { style: { 'animation-duration': `${limit}ms`, 'animation-delay': `${-elapsed}ms` } }));
 }
 
-const questionHead = (q) => h('p', { cls: 'q-topic' }, h('i', { cls: `blaze blaze-${q.diff}`, title: BLAZE[q.diff] }), `${SUBJECTS[topicOf(q.topic).subject].name} · ${topicOf(q.topic).name}`);
+const examBadge = (exam) => h('b', { cls: `exam-badge exam-${exam.toLowerCase()}` }, exam);
+
+const questionHead = (q) => h('p', { cls: 'q-topic' }, examBadge(q.exam), h('i', { cls: `blaze blaze-${q.diff}`, title: BLAZE[q.diff] }), `${SUBJECTS[topicOf(q.topic).subject].name} · ${topicOf(q.topic).name}`);
 
 function options(q, onPick, picked) {
   return h('div', { cls: 'options' }, q.opts.map((text, i) => {
@@ -40,9 +42,13 @@ function solution(q, line) {
   return h('div', { cls: 'solution', role: 'status' }, h('p', { cls: 'joke' }, line), h('p', null, rich(q.why)));
 }
 
+/** Soru seti oynandıktan sonra yenilendiyse eski cevaplar yeni sorulara yapıştırılmaz. */
+const isSameSet = (questions, answers) => answers.every((a, i) => a.t === questions[i]?.topic);
+
 function review(questions, answers) {
+  if (!isSameSet(questions, answers)) return h('p', { cls: 'hint' }, 'Sorular sen oynadıktan sonra yenilendi. Puanın duruyor, yarın yeni sorular gelecek.');
   return h('section', { cls: 'panel' }, h('h2', null, 'Sorulara dön'), questions.map((q, i) => h('details', null,
-    h('summary', null, h('span', { cls: answers[i]?.ok ? 'mark-ok' : 'mark-bad' }, answers[i]?.ok ? 'Doğru' : 'Yanlış'), ` ${i + 1}. ${topicOf(q.topic).name}`),
+    h('summary', null, h('span', { cls: answers[i]?.ok ? 'mark-ok' : 'mark-bad' }, answers[i]?.ok ? 'Doğru' : 'Yanlış'), ` ${i + 1}. `, examBadge(q.exam), ` ${topicOf(q.topic).name}`),
     h('p', { cls: 'q-text' }, rich(q.q)), options(q, () => {}, answers[i]?.c ?? -1), h('p', null, rich(q.why)))));
 }
 
@@ -114,7 +120,7 @@ export function quizScreen(ctx) {
   if (answers.length > 0) begin();
   else {
     box.replaceChildren(h('section', { cls: 'intro' }, h('h2', null, '10 soru, herkese aynı'),
-      h('p', null, 'Her soruda 90 saniyen var. Doğru 10 puan, hızlıysan 5 puana kadar fazlası. Yanlış puan götürmez, sadece gururu.'),
+      h('p', null, `Her soruda ${RULES.quizLimitMs / 1000} saniyen var. Sorular sınav ayarında, TYT ve AYT karışık. Doğru ${RULES.quizRight} puan, hızlıysan ${RULES.quizSpeed} puana kadar fazlası. Yanlış puan götürmez, sadece gururu.`),
       h('p', null, 'Kâğıt kalem al. Yarıda çıkarsan kaldığın sorudan devam edersin ama o sorunun süresi işler.'),
       button('Başla', begin, 'btn btn-main')));
   }
@@ -173,17 +179,20 @@ export function boltScreen(ctx) {
     }, BOLT_FLASH_MS);
   }
   function drawItem() {
-    card.replaceChildren(...rich(items[index].text));
+    const { exam, subject, text } = items[index];
+    label.replaceChildren(examBadge(exam), SUBJECTS[subject].name);
+    card.replaceChildren(h('span', null, rich(text)));
     tally.textContent = `${boltXp(score)} puan`;
   }
   const card = h('p', { cls: 'bolt-card', 'aria-live': 'assertive' });
+  const label = h('p', { cls: 'q-topic bolt-topic' });
   const tally = h('p', { cls: 'bolt-tally' });
   function begin() {
     running = true;
     ctx.hold();
     save(); // Baştan sıfır yazılır: yarıda çıkıp tekrar denemek hakkı yenilemez.
     document.addEventListener('keydown', onKey);
-    box.replaceChildren(timerBar(RULES.boltSeconds * 1000, 0), tally, card,
+    box.replaceChildren(timerBar(RULES.boltSeconds * 1000, 0), tally, label, card,
       h('div', { cls: 'bolt-buttons' }, button('Yanlış', () => answer(false), 'btn bolt-no'), button('Doğru', () => answer(true), 'btn bolt-yes')));
     drawItem();
     later(finish, RULES.boltSeconds * 1000);
@@ -193,7 +202,7 @@ export function boltScreen(ctx) {
     document.removeEventListener('keydown', onKey);
     running = false;
   });
-  box.append(h('section', { cls: 'intro' }, h('h2', null, '60 saniye'), h('p', null, 'İfade doğru mu, yanlış mı? Doğru cevap 5 puan getirir, yanlış cevap 5 puan götürür. Tavan 100.'),
+  box.append(h('section', { cls: 'intro' }, h('h2', null, `${RULES.boltSeconds} saniye`), h('p', null, 'İfade doğru mu, yanlış mı? Doğru cevap 5 puan getirir, yanlış cevap 5 puan götürür. Tavan 100.'),
     h('p', null, 'Tek hakkın var. Başlayınca çıkarsan o ana kadarki puanın yazılır.'), button('Başla', begin, 'btn btn-main')));
   return [topBar(ctx, 'Yıldırım turu'), box];
 }
@@ -211,7 +220,7 @@ export function bossScreen(ctx) {
     return [topBar(ctx, 'Günün canavarı'), banner,
       h('section', { cls: 'verdict' }, h('p', { cls: 'big-score' }, bossXp(saved) > 0 ? `+${bossXp(saved)}` : bossXp(saved)),
         h('p', { cls: 'joke' }, saved.ok ? `${name} tası tarağı topladı.` : `${name} bugün kazandı. Yarın kuzeni gelecek.`), button('Dağa dön', () => ctx.go('dag'), 'btn btn-main')),
-      h('section', { cls: 'panel' }, questionHead(q), h('p', { cls: 'q-text' }, rich(q.q)), options(q, () => {}, saved.c ?? -1), h('p', null, rich(q.why))),
+      isSameSet([q], [saved]) && h('section', { cls: 'panel' }, questionHead(q), h('p', { cls: 'q-text' }, rich(q.q)), options(q, () => {}, saved.c ?? -1), h('p', null, rich(q.why))),
       rivals(ctx, (day) => (day.boss?.ok !== undefined ? bossXp(day.boss) : null))];
   }
 
@@ -234,7 +243,7 @@ export function bossScreen(ctx) {
   };
   if (saved) fight(saved.started);
   else {
-    box.append(h('section', { cls: 'intro' }, h('p', null, 'Konu: ', h('strong', null, topicOf(q.topic).name), '. Soruyu görmeden kaç puan yatırıyorsun?'),
+    box.append(h('section', { cls: 'intro' }, h('p', null, examBadge(q.exam), ' Konu: ', h('strong', null, topicOf(q.topic).name), '. Soruyu görmeden kaç puan yatırıyorsun?'),
       h('div', { cls: 'stakes' }, RULES.stakes.map((stake) => button([h('strong', null, stake), h('span', null, stake ? `yenersen +${RULES.bossWin + stake}, yenilirsen −${stake}` : `yenersen +${RULES.bossWin}, risk yok`)], () => {
         const started = Date.now();
         attempt(() => store.saveDay(today, { boss: { stake, started, t: q.topic } }));

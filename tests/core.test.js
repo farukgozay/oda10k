@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays, dayKey, diffDays, isSunday, weekStart } from '../js/core/time.js';
 import { rotate } from '../js/core/rng.js';
-import { boltXp, bossXp, computeStandings, levelOf, levelXp, logsXp, netOf, quizXp, scoreExams, streakOf } from '../js/core/scoring.js';
+import { boltXp, bossXp, computeStandings, levelOf, levelXp, logsXp, netOf, quizXp, RULES, scoreExams, streakOf } from '../js/core/scoring.js';
 import { minutesBySubject, prescription, sectionReport, topicReport } from '../js/core/analysis.js';
 
-const right = (t = 'mat.turev') => ({ c: 0, ms: 90_000, ok: true, t });
+const right = (t = 'mat.turev') => ({ c: 0, ms: RULES.quizLimitMs, ok: true, t });
 const wrong = (t = 'mat.turev') => ({ c: 1, ms: 1000, ok: false, t });
 const done = { quiz: { done: true, a: [right()] } };
 const tyt = (tr, sos, mat, fen) => ({ tr: { d: tr, y: 0 }, sos: { d: sos, y: 0 }, mat: { d: mat, y: 0 }, fen: { d: fen, y: 0 } });

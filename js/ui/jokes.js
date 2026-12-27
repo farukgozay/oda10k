@@ -97,7 +97,7 @@ export const HOME_LINES = [
   'Dağ yerinde duruyor, sen de duruyorsun. Biriniz kımıldasın.',
   'Bugünün sorusu: çay mı önce, kapışma mı?',
   'Bir arkadaşın şu an çalışıyor olabilir. Uykun kaçsın diye söyledik.',
-  '10 soru, 10 dakika. Kantin sırası daha uzun.',
+  '10 soru, 15 dakika. Kantin sırası daha uzun.',
   'Çantan ağır ama umudun hafif, tırmanmaya uygunsun.',
   'Motivasyon sözü arıyorsan: hadi.',
   'Zirvede priz var. Şarjın bitmeden çık.',

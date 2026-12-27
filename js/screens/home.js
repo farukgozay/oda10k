@@ -22,10 +22,10 @@ function todaySigns(ctx) {
   const { quiz, bolt, boss, logs } = myDay;
   const bossDone = boss?.ok !== undefined;
   return h('ul', { cls: 'signs' },
-    sign({ title: 'Günün kapışması', time: '8 dk', done: quiz?.done, onclick: () => go('kapisma'),
+    sign({ title: 'Günün kapışması', time: '15 dk', done: quiz?.done, onclick: () => go('kapisma'),
       note: quiz?.done ? `${quiz.a.filter((a) => a.ok).length} doğru, ${quizXp(quiz, today)} puan` : quiz ? `${quiz.a.length}. soruda kaldın` : isSunday(today) ? 'Pazar finali: puanlar iki kat' : 'Herkese aynı 10 soru' }),
-    sign({ title: 'Yıldırım turu', time: '1 dk', done: Boolean(bolt), onclick: () => go('yildirim'),
-      note: bolt ? `${boltXp(bolt)} puan` : '60 saniye, doğru mu yanlış mı' }),
+    sign({ title: 'Yıldırım turu', time: '2 dk', done: Boolean(bolt), onclick: () => go('yildirim'),
+      note: bolt ? `${boltXp(bolt)} puan` : `${RULES.boltSeconds} saniye, doğru mu yanlış mı` }),
     sign({ title: 'Günün canavarı', time: '3 dk', done: bossDone, onclick: () => go('canavar'),
       note: bossDone ? `${boss.ok ? 'Yendin' : 'Kaçtı'}, ${bossXp(boss)} puan` : 'Tek zor soru, puanını ortaya koy' }),
     sign({ title: 'Emek defteri', time: '1 dk', done: false, onclick: () => logSheet(ctx),

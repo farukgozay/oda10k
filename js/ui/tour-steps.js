@@ -7,7 +7,7 @@ export const TOUR_STEPS = [
   { route: 'dag', target: '.peak', title: 'Burası dağ',
     text: `Hepiniz aynı dağdasınız. Puan topladıkça karakterin yukarı çıkar, ${fmt(RULES.summitXp)} puan zirve demek. Sarı bayrak, sınava kadar zirveye yetişmek için bugün olman gereken yer. Bayrağın altındaysan telaş yok, biraz hızlan.` },
   { route: 'dag', target: '.signs li:nth-child(1)', title: 'Günün kapışması',
-    text: `Her gün herkese aynı 10 soru. Doğru cevap ${RULES.quizRight} puan, hızlıysan ${RULES.quizSpeed} puana kadar ek var. Pazar günü puanlar iki kat. Her gün bitirirsen serin uzar, haftada bir kaçırdığın gün affedilir.` },
+    text: `Her gün herkese aynı 10 soru, TYT ve AYT karışık. Doğru cevap ${RULES.quizRight} puan, hızlıysan ${RULES.quizSpeed} puana kadar ek var. Pazar günü puanlar iki kat. Her gün bitirirsen serin uzar, haftada bir kaçırdığın gün affedilir.` },
   { route: 'dag', target: '.signs li:nth-child(2)', title: 'Yıldırım turu',
     text: `${RULES.boltSeconds} saniyen var, cümle doğru mu yanlış mı? Doğru ${RULES.boltPoint} puan kazandırır, yanlış ${RULES.boltPoint} puan götürür. Günde tek hak, o yüzden otobüste başlatma.` },
   { route: 'dag', target: '.signs li:nth-child(3)', title: 'Günün canavarı',
@@ -29,5 +29,5 @@ export const TOUR_STEPS = [
   { route: 'ben', target: '.shop-panel', title: 'Kantin ve karakterin',
     text: `Her 10 puan 1 jeton, her rozet ${RULES.badgeCoins} jeton. Jetonla ördek, çay, taç gibi şapkalar alırsın. Rozetlerin ve net hedefin de bu sayfada.` },
   { route: 'dag', target: '.signs', title: 'Hepsi bu',
-    text: 'Günde 10-15 dakika yeter, sonra ders başına. İlk işin Günün kapışması. Bu turu tekrar görmek istersen Ben sekmesinin en altında.' },
+    text: 'Günde 15-20 dakika yeter, sonra ders başına. İlk işin Günün kapışması. Bu turu tekrar görmek istersen Ben sekmesinin en altında.' },
 ];

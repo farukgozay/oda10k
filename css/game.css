@@ -110,7 +110,13 @@
 .blaze-1 { background: #2b9a5b; border-radius: 50%; }
 .blaze-2 { background: #2f7fd0; }
 .blaze-3 { background: var(--ink); transform: rotate(45deg) scale(0.85); }
-.q-text { font-size: 1.16rem; line-height: 1.6; font-weight: 500; overflow-wrap: anywhere; }
+.exam-badge { flex: none; display: inline-block; padding: 0.1em 0.5em; border: 2px solid var(--ink); border-radius: 6px; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1.35; color: var(--ink); }
+.exam-badge.exam-ayt { background: var(--ink); color: var(--surface); }
+.bolt > *, .bolt-card > span { min-width: 0; max-width: 100%; }
+/* Uzun formül dar ekranda eşittir ve ok işaretlerinden alt satıra geçsin. */
+.math .katex { white-space: normal; }
+.bolt-topic { justify-content: center; margin-top: 0.5rem; }
+.q-text { white-space: pre-line; font-size: 1.16rem; line-height: 1.6; font-weight: 500; overflow-wrap: anywhere; }
 .q-text .math { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; padding: 2px 0; }
 .options { display: grid; gap: 0.5rem; }
 .option { display: flex; align-items: center; gap: 0.8rem; min-height: 54px; padding: 0.5rem 0.8rem; border: 2px solid var(--edge); border-radius: var(--r-s); background: var(--surface); text-align: left; font-size: 1.05rem; }
@@ -135,7 +141,7 @@
 .bolt.flash-ok { background: var(--ok-bg); }
 .bolt.flash-bad { background: var(--bad-bg); }
 .bolt-tally { font: 800 1.6rem/1 var(--display); text-align: center; }
-.bolt-card { min-height: 220px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0 0.3em; text-align: center; font-size: 1.55rem; line-height: 1.35; font-weight: 600; padding: 1rem; }
+.bolt-card { min-height: 220px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; text-align: center; font-size: 1.4rem; line-height: 1.35; font-weight: 600; padding: 1rem; }
 .bolt-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .bolt-buttons .btn { min-height: 92px; font: 800 1.8rem/1 var(--display); }
 .bolt-no, .bolt-no:hover:not(:disabled) { background: var(--bad-bg); border-color: var(--bad); }

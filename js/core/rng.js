@@ -34,6 +34,14 @@ export function createRng(seed) {
   return { next, int, pick, shuffle };
 }
 
+const decks = new WeakMap();
+function deckOf(list, seed) {
+  const known = decks.get(list) ?? new Map();
+  decks.set(list, known);
+  if (!known.has(seed)) known.set(seed, createRng(seed).shuffle(list));
+  return known.get(seed);
+}
+
 /**
  * Listeden gün sırasına göre seçer; liste bitmeden aynı öğe tekrar gelmez.
  * @template T
@@ -42,5 +50,5 @@ export function createRng(seed) {
  */
 export function rotate(list, name, position) {
   const cycle = Math.floor(position / list.length);
-  return createRng(`${name}:${cycle}`).shuffle(list)[position % list.length];
+  return deckOf(list, `${name}:${cycle}`)[position % list.length];
 }
