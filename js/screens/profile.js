@@ -54,7 +54,7 @@ function shop(ctx, coins) {
     confetti();
     toast(`${hat.name} artık kafanda. Yakıştı.`);
   };
-  return h('section', { cls: 'panel' }, h('div', { cls: 'panel-head' }, h('h2', null, 'Kantin'), h('p', { cls: 'coins' }, `${fmt(coins)} jeton`)),
+  return h('section', { cls: 'panel shop-panel' }, h('div', { cls: 'panel-head' }, h('h2', null, 'Kantin'), h('p', { cls: 'coins' }, `${fmt(coins)} jeton`)),
     h('p', { cls: 'hint' }, 'Her 10 puan 1 jeton, her rozet 25 jeton. Kantinci veresiye vermiyor.'),
     h('ul', { cls: 'shop' }, items.map(([id, hat]) => h('li', null, avatar({ ...profile.avatar, hat: id }, 72), h('strong', null, hat.name),
       owned.includes(id) ? button(profile.avatar.hat === id ? 'Kafanda' : 'Tak', () => attempt(() => ctx.store.saveProfile({ nick: profile.nick, avatar: { ...profile.avatar, hat: id } })), 'btn btn-small', { disabled: profile.avatar.hat === id })
@@ -84,6 +84,6 @@ export function profileScreen(ctx) {
     h('section', { cls: 'me-card' }, avatar(me.profile.avatar, 140), h('div', null, h('h1', null, me.profile.nick), h('p', null, KINDS[me.profile.avatar.kind]?.name), levelBar(me), button('Karakteri düzenle', () => editSheet(ctx), 'btn'))),
     h('div', { cls: 'cards' }, h('section', { cls: 'panel' }, h('h2', null, 'Tırmanış özeti'), facts(me)), shop(ctx, coins),
       h('section', { cls: 'panel' }, h('h2', null, 'Rozetler'), h('p', { cls: 'hint' }, `${me.badges.length} / ${Object.keys(BADGES).length}`), badgeList(me.badges)), goals(ctx)),
-    button('Çıkış yap', () => ctx.store.logout(), 'link'),
+    h('p', { cls: 'me-links' }, button('Turu tekrar izle', ctx.openTour, 'link'), button('Çıkış yap', () => ctx.store.logout(), 'link')),
   ];
 }

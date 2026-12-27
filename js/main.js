@@ -1,7 +1,8 @@
 import { computeStandings } from './core/scoring.js';
 import { dayKey } from './core/time.js';
 import { openStore } from './store/index.js';
-import { button, h, s } from './ui/dom.js';
+import { attempt, button, h, s } from './ui/dom.js';
+import { startTour } from './ui/tour.js';
 import { characterScreen, loginScreen } from './screens/auth.js';
 import { homeScreen } from './screens/home.js';
 import { boltScreen, bossScreen, quizScreen } from './screens/games.js';
@@ -25,7 +26,7 @@ const GAMES = ['kapisma', 'yildirim', 'canavar'];
 const DAY_CHECK_MS = 60_000;
 
 const root = document.getElementById('app');
-const session = { store: null, uid: null, state: null, stop: null, today: dayKey(), leave: [], busy: false, gameDay: null, stale: false };
+const session = { store: null, uid: null, state: null, stop: null, today: dayKey(), leave: [], busy: false, gameDay: null, stale: false, closeTour: null, touredUid: null };
 
 const routeOf = () => (SCREENS[location.hash.slice(1)] ? location.hash.slice(1) : 'dag');
 
@@ -49,6 +50,7 @@ function makeContext() {
   return {
     store, uid, state, today, standings, go, me: standings.byUid[uid], myDays, myDay: myDays[today] ?? {},
     refresh: render,
+    openTour,
     /** Oyun sürerken gelen canlı veriler ekranı yenilemesin. */
     hold: () => { session.busy = true; session.gameDay = today; },
     release: () => { session.busy = false; },
@@ -70,6 +72,20 @@ function demoBar() {
 }
 
 const openDetails = () => [...root.querySelectorAll('details')].map((d) => d.open);
+
+function openTour() {
+  const { store, uid, state } = session;
+  if (session.closeTour) return;
+  // Aynı ekrandaki adımlarda yeniden çizim yapılmaz; yoksa tur açılırken kendini tekrar açar.
+  const visit = (route) => { if (routeOf() !== route) location.hash = route; };
+  session.closeTour = startTour(visit, () => {
+    session.closeTour = null;
+    session.touredUid = uid;
+    // Tur sırasında hesap değiştiyse başkasının profiline yazılmasın.
+    if (session.uid !== uid || state.profiles[uid].toured) return;
+    attempt(() => store.saveProfile({ nick: state.profiles[uid].nick, toured: true }));
+  });
+}
 
 function render() {
   leaveScreen();
@@ -98,6 +114,7 @@ function render() {
   ].filter(Boolean));
   root.dataset.route = route;
   root.querySelectorAll('details').forEach((d, i) => { d.open = Boolean(wasOpen[i]); });
+  if (!inGame && !session.state.profiles[session.uid].toured && session.touredUid !== session.uid) openTour();
 }
 
 function showFatal(error) {
@@ -110,6 +127,7 @@ function showFatal(error) {
 function handleAuth(uid) {
   session.stop?.();
   session.uid = uid;
+  session.closeTour?.();
   session.state = null;
   session.stop = null;
   render();
